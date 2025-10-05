@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+    <h2 class="loga">Create Account</h2>
+    <form id="signupForm">
+      <input type="text" id="firstName" placeholder="First Name" required>
+      <input type="text" id="lastName" placeholder="Second Name" required>
+      <input type="email" id="signupEmail" placeholder="Email" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <label>Upload Profile Picture:</label>
+      <input type="file" id="profilePic" accept="image/*">
+      <button type="submit">Sign Up Now</button>
+    </form>
+    <p>Already have an account? <a href="login.html">Login here</a></p>
+  </div>
+
+  <!-- Firebase Code -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyAuLnYtWPVz1JD6UOkKkEcMdryB-f7sH8M",
+      authDomain: "recipe-finder-d5783.firebaseapp.com",
+      projectId: "recipe-finder-d5783",
+      storageBucket: "recipe-finder-d5783.appspot.com",
+      messagingSenderId: "690105956052",
+      appId: "1:690105956052:web:29531b39d34d8b5d246d41"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ---- PROFILE PICTURE (Base64, no Firebase Storage) ----
+    const profilePicInput = document.getElementById("profilePic");
+    let localPhotoURL = "";
+
+    // Convert selected image to Base64 and preview it
+    profilePicInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          localPhotoURL = reader.result;
+
+          // Remove old preview if exists
+          const existingPreview = document.getElementById("imgPreview");
+          if (existingPreview) existingPreview.remove();
+
+          // Create new preview
+          const imgPreview = document.createElement("img");
+          imgPreview.id = "imgPreview";
+          imgPreview.src = localPhotoURL;
+          imgPreview.style.width = "100px";
+          imgPreview.style.height = "100px";
+          imgPreview.style.borderRadius = "50%";
+          imgPreview.style.objectFit = "cover";
+          imgPreview.style.marginTop = "10px";
+
+          profilePicInput.insertAdjacentElement("afterend", imgPreview);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // ---- SIGNUP ----
+    const signupForm = document.getElementById("signupForm");
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const firstName = document.getElementById("firstName").value;
+      const lastName = document.getElementById("lastName").value;
+      const displayName = `${firstName} ${lastName}`;
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      try {
+        // Create user
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        const user = userCredential.user;
+
+        // Update only display name in Firebase Auth (no photoURL)
+        await updateProfile(user, { displayName });
+
+        // Save everything (including Base64 image) to Firestore
+        await setDoc(doc(db, "users", user.uid), {
+          displayName,
+          email,
+          images: localPhotoURL || ""
+        });
+
+        // Log out and redirect
+        await signOut(auth);
+        alert("Sign up successful! Please login.");
+        window.location.href = "login.html";
+
+      } catch (error) {
+        console.error("Signup error:", error);
+        alert(`${error.code}: ${error.message}`);
+      }
+    });
+  </script>
+
+</body>
+</html>

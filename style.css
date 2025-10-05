@@ -1,0 +1,122 @@
+/* General reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f9;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+  /* background-color: black; */
+}
+
+/* Form container */
+.container {
+  background: #fff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+  width: 100%;
+  max-width: 400px;
+  text-align: center;
+}
+.loga{
+  color:  #4CAF50;
+}
+/* Form elements */
+form input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 12px 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  background: #4CAF50;
+  border: none;
+  color: white;
+  font-size: 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+button:hover {
+  background: #45a049;
+}
+
+p {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.hidden {
+  display: none;
+}
+input :focus + label{
+  transform: translateY(-20px);
+  color: blue;
+}
+input:focus{
+  outline-color: #0077b6
+}
+
+/* Profile image */
+#userPic {
+  border-radius: 50%;
+  margin: 10px 0;
+  border: 2px solid #4CAF50;
+}
+
+/* ========================= */
+
+@media (max-width: 992px) {
+  .container {
+    max-width: 350px;
+    padding: 25px;
+  }
+  form input, button {
+    font-size: 15px;
+    padding: 12px;
+  }
+}
+
+/* Phones */
+@media (max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+  .container {
+    max-width: 100%;
+    padding: 20px;
+  }
+  form input, button {
+    font-size: 14px;
+    padding: 10px;
+  }
+  p {
+    font-size: 13px;
+  }
+}
+
+/* Extra small phones (under 360px width) */
+@media (max-width: 360px) {
+  .container {
+    padding: 15px;
+  }
+  form input, button {
+    font-size: 13px;
+    padding: 8px;
+  }
+}

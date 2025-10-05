@@ -1,0 +1,978 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe Finder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            min-height: 100vh;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .profile-pic {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #4CAF50;
+            order: 2;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            order: 1;
+        }
+
+        .welcome-text {
+            font-size: 0.9rem;
+            color: #666;
+            margin: 0;
+        }
+
+        .user-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            order: 3;
+        }
+
+        .logout-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .search-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .filter-section {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4CAF50;
+            color: #4CAF50;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #4CAF50;
+            color: white;
+        }
+
+        /* Recipe Grid */
+        .recipes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .recipe-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+           
+            position: relative;
+        }
+
+        .recipe-card:hover {
+            
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .recipe-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        .recipe-content {
+            padding: 1.5rem;
+        }
+
+        .recipe-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .recipe-category {
+            color: #4CAF50;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .recipe-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .view-recipe-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .view-recipe-btn:hover {
+            background: #45a049;
+        }
+
+        .bookmark-btn {
+            background: none;
+            border: 2px solid #4CAF50;
+            color: #4CAF50;
+            padding: 0.7rem;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bookmark-btn:hover,
+        .bookmark-btn.bookmarked {
+            background: #4CAF50;
+            color: white;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+       
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 2% auto;
+            padding: 2rem;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .recipe-detail-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .ingredients-list {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin: 1rem 0;
+        }
+
+        .ingredients-list h3 {
+            color: #4CAF50;
+            margin-bottom: 1rem;
+        }
+
+        .ingredients-list ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .ingredients-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .instructions {
+            margin-top: 1.5rem;
+            line-height: 1.8;
+        }
+
+        .instructions h3 {
+            color: #4CAF50;
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .recipes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: stretch;
+            }
+
+            .user-section {
+                justify-content: space-between;
+                width: 100%;
+            }
+
+            .user-info {
+                flex-direction: row;
+                align-items: center;
+                gap: 1rem;
+            }
+
+            .search-section {
+                padding: 1.5rem;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .filter-section {
+                justify-content: center;
+            }
+
+            .recipes-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .recipe-card {
+                margin: 0 auto;
+                max-width: 400px;
+            }
+
+            .modal-content {
+                margin: 5% auto;
+                width: 95%;
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            .profile-pic {
+                width: 35px;
+                height: 35px;
+            }
+
+            .user-name {
+                font-size: 1rem;
+            }
+
+            .welcome-text {
+                font-size: 0.8rem;
+            }
+
+            .logout-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+
+            .search-input {
+                padding: 0.8rem 1rem;
+            }
+
+            .search-btn {
+                padding: 0.8rem 1.5rem;
+            }
+
+            .recipe-title {
+                font-size: 1.1rem;
+            }
+
+            .filter-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav-container">
+            <div class="logo">🍳 RecipeFinder</div>
+            <div class="user-section">
+                <img id="userProfilePic" src="https://via.placeholder.com/45" alt="Profile" class="profile-pic">
+                <div class="user-info">
+                    <p class="welcome-text">Welcome back,</p>
+                    <p id="userName" class="user-name">Loading...</p>
+                </div>
+                <button id="logoutBtn" class="logout-btn">Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search for delicious recipes...">
+                <button id="searchBtn" class="search-btn">Search</button>
+            </div>
+            <div class="filter-section">
+                <button class="filter-btn active" data-category="all">All</button>
+                <button class="filter-btn" data-category="Breakfast">Breakfast</button>
+                <button class="filter-btn" data-category="Lunch">Lunch</button>
+                <button class="filter-btn" data-category="Dinner">Dinner</button>
+                <button class="filter-btn" data-category="Dessert">Dessert</button>
+                <button class="filter-btn" data-category="Vegetarian">Vegetarian</button>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div id="recipesGrid" class="recipes-grid">
+            <!-- Recipes will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Recipe Detail Modal -->
+    <div id="recipeModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="recipeDetail">
+                <!-- Recipe details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase Configuration -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js';
+        import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js';
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove } from 'https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js';
+
+        // Firebase configuration (replace with your config)
+        const firebaseConfig = {
+ apiKey: "AIzaSyAuLnYtWPVz1JD6UOkKkEcMdryB-f7sH8M",
+    authDomain: "recipe-finder-d5783.firebaseapp.com",
+    projectId: "recipe-finder-d5783",
+    storageBucket: "recipe-finder-d5783.firebasestorage.app",
+    messagingSenderId: "690105956052",
+    appId: "1:690105956052:web:29531b39d34d8b5d246d41"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global variables
+        let currentUser = null;
+        let userBookmarks = [];
+        let currentRecipes = [];
+
+        // DOM Elements
+        const userProfilePic = document.getElementById('userProfilePic');
+        const userName = document.getElementById('userName');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const recipesGrid = document.getElementById('recipesGrid');
+        const loading = document.getElementById('loading');
+        const recipeModal = document.getElementById('recipeModal');
+        const recipeDetail = document.getElementById('recipeDetail');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+
+        // Check authentication status
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserProfile();
+                await loadUserBookmarks();
+                // Load recipes immediately when page loads
+                await loadInitialRecipes();
+            } else {
+                // Redirect to login if not authenticated
+                window.location.href = 'login.html';
+            }
+        });
+
+        // Load user profile
+        async function loadUserProfile() {
+            try {
+                const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    // Display the actual first name from signup
+                    userName.textContent = userData.firstName || userData.displayName || currentUser.displayName || 'User';
+                    if (userData.profilePicture) {
+                        userProfilePic.src = userData.profilePicture;
+                    }
+                } else {
+                    // If no user document exists, try to get name from auth
+                    userName.textContent = currentUser.displayName || 'User';
+                }
+            } catch (error) {
+                console.error('Error loading user profile:', error);
+                userName.textContent = currentUser.displayName || 'User';
+            }
+        }
+
+        // Load user bookmarks
+        async function loadUserBookmarks() {
+            try {
+                const userDoc = await getDoc(doc(db, 'users', currentUser.uid));
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    userBookmarks = userData.bookmarks || [];
+                }
+            } catch (error) {
+                console.error('Error loading bookmarks:', error);
+            }
+        }
+
+        // Logout functionality
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                window.location.href = 'login.html';
+            } catch (error) {
+                console.error('Error signing out:', error);
+            }
+        });
+
+        // Search functionality
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                await loadInitialRecipes();
+                return;
+            }
+
+            showLoading(true);
+            try {
+                const response = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${query}`);
+                const data = await response.json();
+                displayRecipes(data.meals || []);
+            } catch (error) {
+                console.error('Error searching recipes:', error);
+                displayRecipes([]);
+            }
+            showLoading(false);
+        }
+
+        // Filter functionality
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', async () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const category = btn.dataset.category;
+                if (category === 'all') {
+                    await loadInitialRecipes();
+                } else {
+                    await filterByCategory(category);
+                }
+            });
+        });
+
+        async function filterByCategory(category) {
+            showLoading(true);
+            try {
+                const response = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${category}`);
+                const data = await response.json();
+                displayRecipes(data.meals || []);
+            } catch (error) {
+                console.error('Error filtering recipes:', error);
+                displayRecipes([]);
+            }
+            showLoading(false);
+        }
+
+        // Load initial recipes immediately when page loads
+        async function loadInitialRecipes() {
+            showLoading(true);
+            
+            try {
+                const recipes = [];
+                
+                // Load guaranteed recipes with specific IDs that have good images
+                const featuredRecipes = [
+                    '52940', // Brown Stew Chicken
+                    '52893', // Beef stroganoff
+                    '52874', // Beef and Mustard Pie
+                    '52855', // Banana Pancakes  
+                    '52844', // Lasagne
+                    '52795', // Chicken Handi
+                    '52772', // Teriyaki Chicken Casserole
+                    '52785', // Dal fry
+                    '52957', // Chelsea Buns
+                    '52928', // Chocolate Gateau
+                    '52906', // Flamiche
+                    '52916', // Bread and Butter Pudding
+                    '52871', // Spicy Arrabiata Penne
+                    '52807', // Duck Confit
+                    '52792', // Bread and Butter Pudding
+                    '52833', // Spinach & Ricotta Cannelloni
+                    '52802', // Fish pie
+                    '52812', // Beef Sunday Roast
+                    '52818', // Chicken Fajita Mac and Cheese
+                    '52824'  // Beef Bourguignon
+                ];
+
+                // Load these specific recipes
+                for (const recipeId of featuredRecipes) {
+                    try {
+                        const response = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${recipeId}`);
+                        const data = await response.json();
+                        if (data.meals && data.meals[0]) {
+                            recipes.push(data.meals[0]);
+                        }
+                    } catch (error) {
+                        console.error(`Error loading featured recipe ${recipeId}:`, error);
+                    }
+                }
+
+                // Also load from popular categories for more variety
+                const categories = ['Chicken', 'Pasta', 'Beef', 'Dessert', 'Seafood', 'Vegetarian'];
+                for (const category of categories) {
+                    try {
+                        const response = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${category}`);
+                        const data = await response.json();
+                        if (data.meals) {
+                            // Add 2 recipes from each category
+                            recipes.push(...data.meals.slice(0, 2));
+                        }
+                    } catch (error) {
+                        console.error(`Error loading ${category} recipes:`, error);
+                    }
+                }
+
+                // Remove duplicates and shuffle
+                const uniqueRecipes = recipes.filter((recipe, index, self) => 
+                    index === self.findIndex(r => r.idMeal === recipe.idMeal)
+                );
+                
+                const shuffledRecipes = uniqueRecipes.sort(() => 0.5 - Math.random());
+                
+                // Display recipes immediately
+                if (shuffledRecipes.length > 0) {
+                    displayRecipes(shuffledRecipes.slice(0, 24));
+                } else {
+                    // If API fails, show static recipes with beautiful images
+                    displayStaticRecipesWithImages();
+                }
+                
+            } catch (error) {
+                console.error('Error loading initial recipes:', error);
+                displayStaticRecipesWithImages();
+            }
+            
+            showLoading(false);
+        }
+
+        // Static recipes with real food images as ultimate fallback
+        function displayStaticRecipesWithImages() {
+            const staticRecipes = [
+                {
+                    idMeal: 'static1',
+                    strMeal: 'Spaghetti Carbonara',
+                    strMealThumb: 'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Pasta'
+                },
+                {
+                    idMeal: 'static2',
+                    strMeal: 'Chicken Tikka Masala',
+                    strMealThumb: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Chicken'
+                },
+                {
+                    idMeal: 'static3',
+                    strMeal: 'Grilled Salmon',
+                    strMealThumb: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Seafood'
+                },
+                {
+                    idMeal: 'static4',
+                    strMeal: 'Beef Burger',
+                    strMealThumb: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Beef'
+                },
+                {
+                    idMeal: 'static5',
+                    strMeal: 'Chocolate Cake',
+                    strMealThumb: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Dessert'
+                },
+                {
+                    idMeal: 'static6',
+                    strMeal: 'Caesar Salad',
+                    strMealThumb: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Vegetarian'
+                },
+                {
+                    idMeal: 'static7',
+                    strMeal: 'Margherita Pizza',
+                    strMealThumb: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Italian'
+                },
+                {
+                    idMeal: 'static8',
+                    strMeal: 'Chicken Wings',
+                    strMealThumb: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Chicken'
+                },
+                {
+                    idMeal: 'static9',
+                    strMeal: 'Fish Tacos',
+                    strMealThumb: 'https://images.unsplash.com/photo-1565299585323-38174c4a6471?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Seafood'
+                },
+                {
+                    idMeal: 'static10',
+                    strMeal: 'Pancakes',
+                    strMealThumb: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Breakfast'
+                },
+                {
+                    idMeal: 'static11',
+                    strMeal: 'Ramen Bowl',
+                    strMealThumb: 'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Japanese'
+                },
+                {
+                    idMeal: 'static12',
+                    strMeal: 'Fresh Sushi',
+                    strMealThumb: 'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?w=400&h=300&fit=crop&auto=format',
+                    strCategory: 'Japanese'
+                }
+            ];
+            displayRecipes(staticRecipes);
+        }
+
+        // Display recipes
+        function displayRecipes(meals) {
+            currentRecipes = meals;
+            recipesGrid.innerHTML = '';
+            
+            if (!meals || meals.length === 0) {
+                recipesGrid.innerHTML = '<p style="text-align: center; color: #666; font-size: 1.2rem; grid-column: 1/-1;">No recipes found. Try a different search term.</p>';
+                return;
+            }
+
+            meals.forEach(meal => {
+                const recipeCard = createRecipeCard(meal);
+                recipesGrid.appendChild(recipeCard);
+            });
+        }
+
+        // Create recipe card
+        function createRecipeCard(meal) {
+            const isBookmarked = userBookmarks.includes(meal.idMeal);
+            
+            const card = document.createElement('div');
+            card.className = 'recipe-card';
+            card.innerHTML = `
+                <img src="${meal.strMealThumb}" alt="${meal.strMeal}" class="recipe-image">
+                <div class="recipe-content">
+                    <h3 class="recipe-title">${meal.strMeal}</h3>
+                    <p class="recipe-category">${meal.strCategory || 'Category'}</p>
+                    <div class="recipe-actions">
+                        <button class="view-recipe-btn" onclick="viewRecipeDetail('${meal.idMeal}')">
+                            View Recipe
+                        </button>
+                        <button class="bookmark-btn ${isBookmarked ? 'bookmarked' : ''}" 
+                                onclick="toggleBookmark('${meal.idMeal}', this)">
+                            ❤️
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        // View recipe detail
+        window.viewRecipeDetail = async function(mealId) {
+            showLoading(true);
+            try {
+                const response = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${mealId}`);
+                const data = await response.json();
+                const meal = data.meals[0];
+                
+                if (meal) {
+                    displayRecipeDetail(meal);
+                    recipeModal.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading recipe detail:', error);
+            }
+            showLoading(false);
+        };
+
+        // Display recipe detail in modal
+        function displayRecipeDetail(meal) {
+            const ingredients = [];
+            for (let i = 1; i <= 20; i++) {
+                const ingredient = meal[`strIngredient${i}`];
+                const measure = meal[`strMeasure${i}`];
+                if (ingredient && ingredient.trim()) {
+                    ingredients.push(`${measure} ${ingredient}`.trim());
+                }
+            }
+
+            recipeDetail.innerHTML = `
+                <h2>${meal.strMeal}</h2>
+                <img src="${meal.strMealThumb}" alt="${meal.strMeal}" class="recipe-detail-image">
+                <p><strong>Category:</strong> ${meal.strCategory}</p>
+                <p><strong>Area:</strong> ${meal.strArea}</p>
+                
+                <div class="ingredients-list">
+                    <h3>Ingredients</h3>
+                    <ul>
+                        ${ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                <div class="instructions">
+                    <h3>Instructions</h3>
+                    <p>${meal.strInstructions}</p>
+                </div>
+            `;
+        }
+
+        // Toggle bookmark
+        window.toggleBookmark = async function(mealId, button) {
+            if (!currentUser) return;
+            
+            try {
+                const userRef = doc(db, 'users', currentUser.uid);
+                const isBookmarked = userBookmarks.includes(mealId);
+                
+                if (isBookmarked) {
+                    // Remove bookmark
+                    await updateDoc(userRef, {
+                        bookmarks: arrayRemove(mealId)
+                    });
+                    userBookmarks = userBookmarks.filter(id => id !== mealId);
+                    button.classList.remove('bookmarked');
+                } else {
+                    // Add bookmark
+                    await updateDoc(userRef, {
+                        bookmarks: arrayUnion(mealId)
+                    });
+                    userBookmarks.push(mealId);
+                    button.classList.add('bookmarked');
+                }
+            } catch (error) {
+                console.error('Error toggling bookmark:', error);
+            }
+        };
+
+        // Modal functionality
+        const closeModal = document.querySelector('.close');
+        closeModal.addEventListener('click', () => {
+            recipeModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === recipeModal) {
+                recipeModal.style.display = 'none';
+            }
+        });
+
+        // Show/hide loading spinner
+        function showLoading(show) {
+            loading.classList.toggle('hidden', !show);
+        }
+    </script>
+</body>
+</html> 

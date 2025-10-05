@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Recipe Finder</title>
+  <link rel="stylesheet" href="./login.css">
+</head>
+<body>
+
+  <div class="container">
+    <h2 class="loga">Login</h2>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p>Don’t have an account? <a href="index.html">Sign Up here</a></p>
+  </div>
+
+  <!-- Firebase Code -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+
+    // Your existing Firebase config
+    const firebaseConfig = {
+        apiKey: "AIzaSyAuLnYtWPVz1JD6UOkKkEcMdryB-f7sH8M",
+        authDomain: "recipe-finder-d5783.firebaseapp.com",
+        projectId: "recipe-finder-d5783",
+        storageBucket: "recipe-finder-d5783.firebasestorage.app",
+        messagingSenderId: "690105956052",
+        appId: "1:690105956052:web:29531b39d34d8b5d246d41"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // LOGIN with better error handling
+    const loginForm = document.getElementById("loginForm");
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        try {
+            console.log("Attempting login...");
+            await signInWithEmailAndPassword(auth, email, password);
+            console.log("Login successful!");
+            window.location.href = "dashboard.html";
+        } catch (error) {
+            console.error("Login error:", error);
+            alert("Invalid credentials. Try again.");
+        }
+    });
+
+    // Redirect if already logged in
+    onAuthStateChanged(auth, (user) => {
+        if (user) {
+            console.log("User already logged in");
+            window.location.href = "dashboard.html";
+        }
+    });
+</script>
